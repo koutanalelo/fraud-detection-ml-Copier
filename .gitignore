@@ -12,10 +12,22 @@ env/
 .env
 
 # Données bancaires
-data/raw/*
-data/processed/*
+data/raw/*.csv
+data/raw/*.zip
+data/processed/*.csv
+data/processed/*.parquet
+
+# Conserver les dossiers dans Git
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+
+# Autoriser les métadonnées DVC
+!data/raw/*.dvc
+!data/processed/*.dvc
+
+# Autoriser les fichiers gitignore générés par DVC
+!data/raw/.gitignore
+!data/processed/.gitignore
 
 # Modèles entraînés
 models/*
