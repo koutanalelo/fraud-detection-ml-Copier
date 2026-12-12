@@ -8,7 +8,7 @@ imbalanced-learn
 jupyter
 notebook
 mlflow
-dvc
+dvc[gdrive]
 fastapi
 uvicorn
 pydantic
