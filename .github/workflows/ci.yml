@@ -40,3 +40,14 @@ jobs:
           python --version
           dvc --version
           pytest --version
+
+      - name: Recuperation du dataset avec DVC
+        env:
+          GDRIVE_CREDENTIALS_DATA: ${{ secrets.GDRIVE_CREDENTIALS_DATA }}
+        run: dvc pull
+
+      - name: Verification du dataset
+        run: ls -lh data/raw/creditcard.csv
+
+      - name: Execution des tests automatises
+        run: python -m pytest tests/test_data.py -v
