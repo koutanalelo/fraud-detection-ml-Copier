@@ -15,3 +15,5 @@ pydantic
 joblib
 pytest
 httpx
+pyOpenSSL
+cryptography
