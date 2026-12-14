@@ -9,7 +9,11 @@ from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
 from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import precision_recall_curve
+from sklearn.metrics import average_precision_score
+
+from xgboost import XGBClassifier
 
 
 # Chemins du projet
@@ -35,8 +39,44 @@ def load_data():
     return X_train, X_val, y_train, y_val
 
 
-def create_pipeline():
-    """Créer le pipeline de standardisation et de classification."""
+def create_models(y_train):
+    """Créer les trois modèles de classification."""
+
+    # Calcul du déséquilibre des classes
+    ratio = (y_train == 0).sum() / (y_train == 1).sum()
+
+    models = {
+
+        "logistic_regression": LogisticRegression(
+            max_iter=1000,
+            random_state=42
+        ),
+
+        "random_forest": RandomForestClassifier(
+            n_estimators=100,
+            max_depth=15,
+            class_weight="balanced",
+            random_state=42,
+            n_jobs=2
+        ),
+
+        "xgboost": XGBClassifier(
+            n_estimators=100,
+            max_depth=6,
+            learning_rate=0.1,
+            scale_pos_weight=ratio,
+            objective="binary:logistic",
+            eval_metric="logloss",
+            random_state=42,
+            n_jobs=2
+        )
+    }
+
+    return models
+
+
+def create_pipeline(model):
+    """Associer le prétraitement au modèle."""
 
     preprocessor = ColumnTransformer(
         transformers=[
@@ -49,31 +89,14 @@ def create_pipeline():
         remainder="passthrough"
     )
 
-    pipeline = Pipeline([
+    return Pipeline([
         ("preprocessing", preprocessor),
-        ("model", LogisticRegression(
-            max_iter=1000,
-            random_state=42
-        ))
+        ("model", model)
     ])
-
-    return pipeline
-
-
-def train_model(pipeline, X_train, y_train):
-    """Entraîner le pipeline."""
-
-    print("Entraînement du modèle en cours...")
-
-    pipeline.fit(X_train, y_train)
-
-    print("Entraînement terminé.")
-
-    return pipeline
 
 
 def find_best_threshold(pipeline, X_val, y_val):
-    """Rechercher le seuil maximisant le F1-score."""
+    """Sélectionner le seuil maximisant le F1-score."""
 
     probabilities = pipeline.predict_proba(X_val)[:, 1]
 
@@ -89,65 +112,85 @@ def find_best_threshold(pipeline, X_val, y_val):
 
     best_index = int(np.argmax(f1_scores))
 
-    best_threshold = float(thresholds[best_index])
-    best_f1 = float(f1_scores[best_index])
-
-    print("Meilleur seuil :", best_threshold)
-    print("F1-score de validation :", best_f1)
-
-    return best_threshold, best_f1
+    return (
+        float(thresholds[best_index]),
+        float(f1_scores[best_index]),
+        float(average_precision_score(y_val, probabilities))
+    )
 
 
-def save_model(pipeline, threshold, best_f1, features):
-    """Sauvegarder le pipeline et ses métadonnées."""
+def save_model(name, pipeline, metadata):
+    """Sauvegarder le modèle et ses métadonnées."""
 
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
     joblib.dump(
         pipeline,
-        MODELS_DIR / "fraud_pipeline.joblib"
+        MODELS_DIR / f"{name}.joblib"
     )
 
-    metadata = {
-        "model_name": "LogisticRegression",
-        "model_version": "1.0",
-        "threshold": threshold,
-        "validation_f1": best_f1,
-        "features": list(features)
-    }
-
     with open(
-        MODELS_DIR / "metadata.json",
+        MODELS_DIR / f"{name}_metadata.json",
         "w",
         encoding="utf-8"
     ) as file:
+
         json.dump(metadata, file, indent=4)
 
-    print("Modèle sauvegardé avec succès.")
-    print("Métadonnées sauvegardées avec succès.")
 
-
-if __name__ == "__main__":
+def main():
 
     X_train, X_val, y_train, y_val = load_data()
 
-    pipeline = create_pipeline()
+    models = create_models(y_train)
 
-    pipeline = train_model(
-        pipeline,
-        X_train,
-        y_train
-    )
+    results = []
 
-    threshold, best_f1 = find_best_threshold(
-        pipeline,
-        X_val,
-        y_val
-    )
+    for name, model in models.items():
 
-    save_model(
-        pipeline,
-        threshold,
-        best_f1,
-        X_train.columns
-    )
+        print("\n" + "=" * 50)
+        print("Entraînement du modèle :", name)
+        print("=" * 50)
+
+        pipeline = create_pipeline(model)
+
+        pipeline.fit(X_train, y_train)
+
+        threshold, best_f1, pr_auc = find_best_threshold(
+            pipeline,
+            X_val,
+            y_val
+        )
+
+        metadata = {
+            "model_name": name,
+            "model_version": "1.0",
+            "threshold": threshold,
+            "validation_f1": best_f1,
+            "validation_pr_auc": pr_auc,
+            "features": list(X_train.columns)
+        }
+
+        save_model(name, pipeline, metadata)
+
+        results.append(metadata)
+
+        print("Meilleur seuil :", threshold)
+        print("F1-score validation :", best_f1)
+        print("PR-AUC validation :", pr_auc)
+        print("Modèle sauvegardé.")
+
+    # Sauvegarder les résultats de validation
+    with open(
+        MODELS_DIR / "validation_results.json",
+        "w",
+        encoding="utf-8"
+    ) as file:
+
+        json.dump(results, file, indent=4)
+
+    print("\nTous les modèles ont été entraînés.")
+
+
+if __name__ == "__main__":
+    main()
