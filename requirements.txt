@@ -15,5 +15,5 @@ pydantic
 joblib
 pytest
 httpx
-pyOpenSSL
-cryptography
+pyOpenSSL==24.2.1
+cryptography==43.0.3
