@@ -43,3 +43,6 @@ mlruns/
 # Système
 .DS_Store
 Thumbs.db
+
+# Historique des prédictions de l API
+monitoring_data/

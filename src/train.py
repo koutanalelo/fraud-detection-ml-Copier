@@ -4,6 +4,7 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
+import yaml
 
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler
@@ -20,6 +21,7 @@ from xgboost import XGBClassifier
 BASE_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = BASE_DIR / "data" / "processed"
 MODELS_DIR = BASE_DIR / "models"
+PARAMS_PATH = BASE_DIR / "params.yaml"
 
 
 def load_data():
@@ -39,7 +41,14 @@ def load_data():
     return X_train, X_val, y_train, y_val
 
 
-def create_models(y_train):
+def load_params():
+    """Charger les hyperparamètres depuis params.yaml."""
+
+    with open(PARAMS_PATH, encoding="utf-8") as file:
+        return yaml.safe_load(file)["models"]
+
+
+def create_models(y_train, params):
     """Créer les trois modèles de classification."""
 
     # Calcul du déséquilibre des classes
@@ -48,22 +57,18 @@ def create_models(y_train):
     models = {
 
         "logistic_regression": LogisticRegression(
-            max_iter=1000,
+            **params["logistic_regression"],
             random_state=42
         ),
 
         "random_forest": RandomForestClassifier(
-            n_estimators=100,
-            max_depth=15,
-            class_weight="balanced",
+            **params["random_forest"],
             random_state=42,
             n_jobs=2
         ),
 
         "xgboost": XGBClassifier(
-            n_estimators=100,
-            max_depth=6,
-            learning_rate=0.1,
+            **params["xgboost"],
             scale_pos_weight=ratio,
             objective="binary:logistic",
             eval_metric="logloss",
@@ -142,7 +147,7 @@ def main():
 
     X_train, X_val, y_train, y_val = load_data()
 
-    models = create_models(y_train)
+    models = create_models(y_train, load_params())
 
     results = []
 

@@ -1,0 +1,257 @@
+schema: '2.0'
+stages:
+  preprocessing:
+    cmd: python src/preprocessing.py
+    deps:
+    - path: data/raw/creditcard.csv
+      hash: md5
+      md5: e90efcb83d69faf99fcab8b0255024de
+      size: 150828752
+    - path: src/preprocessing.py
+      hash: md5
+      md5: a3e11db770e867332c7d76a61a80b5ff
+      size: 3179
+    outs:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: 1e34145bc212ddff4f6a36484341dd75
+      size: 29967209
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: 3da543c9c5cd9475445945aa2250a658
+      size: 95890643
+    - path: data/processed/X_val.csv
+      hash: md5
+      md5: 801dad19a9724921b86fed6d7b87e4ff
+      size: 23975656
+    - path: data/processed/creditcard_clean.csv
+      hash: md5
+      md5: 006fda7cdd27f26e525a92da11aff5d5
+      size: 150400736
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: 9d57dc6a012eb354faa062a75c1f6213
+      size: 113498
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: ebfadd707995741944b0a757e74612bb
+      size: 363174
+    - path: data/processed/y_val.csv
+      hash: md5
+      md5: ec67968d15b6f23558abb191b00cce48
+      size: 90798
+  training:
+    cmd: python src/train.py
+    deps:
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: 3da543c9c5cd9475445945aa2250a658
+      size: 95890643
+    - path: data/processed/X_val.csv
+      hash: md5
+      md5: 801dad19a9724921b86fed6d7b87e4ff
+      size: 23975656
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: ebfadd707995741944b0a757e74612bb
+      size: 363174
+    - path: data/processed/y_val.csv
+      hash: md5
+      md5: ec67968d15b6f23558abb191b00cce48
+      size: 90798
+    - path: requirements.txt
+      hash: md5
+      md5: 443ab5d8ac203b44a22a63a1234de719
+      size: 388
+    - path: src/train.py
+      hash: md5
+      md5: cf60420e174ef14ce83c9c7c809fedaf
+      size: 4713
+    params:
+      params.yaml:
+        models:
+          logistic_regression:
+            max_iter: 1000
+          random_forest:
+            n_estimators: 200
+            min_samples_split: 5
+            min_samples_leaf: 2
+            max_features: sqrt
+            max_depth:
+            class_weight: balanced_subsample
+          xgboost:
+            n_estimators: 100
+            max_depth: 6
+            learning_rate: 0.1
+    outs:
+    - path: models/logistic_regression.joblib
+      hash: md5
+      md5: d6f09b60a23dfe67336236766b88fb27
+      size: 3594
+    - path: models/logistic_regression_metadata.json
+      hash: md5
+      md5: 26f86c746f049fce90eb5e3258582ce4
+      size: 664
+    - path: models/random_forest.joblib
+      hash: md5
+      md5: 238021b88dad298d842f7e76e9f3e7db
+      size: 6644571
+    - path: models/random_forest_metadata.json
+      hash: md5
+      md5: 773d655b9e633eb4b6ce8dc4d79ac672
+      size: 656
+    - path: models/validation_results.json
+      hash: md5
+      md5: 1949f35268730cd1ddcb90a500adf7ab
+      size: 2446
+    - path: models/xgboost.joblib
+      hash: md5
+      md5: d2bb66d3f9db9cdd5356a7659b5be277
+      size: 293011
+    - path: models/xgboost_metadata.json
+      hash: md5
+      md5: 76053bbaf0b4a0a6df817d5b1ab94cc0
+      size: 650
+  evaluation:
+    cmd: python src/evaluate.py
+    deps:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: 1e34145bc212ddff4f6a36484341dd75
+      size: 29967209
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: 9d57dc6a012eb354faa062a75c1f6213
+      size: 113498
+    - path: models/best_model_metadata.json
+      hash: md5
+      md5: 76053bbaf0b4a0a6df817d5b1ab94cc0
+      size: 650
+    - path: models/logistic_regression.joblib
+      hash: md5
+      md5: d6f09b60a23dfe67336236766b88fb27
+      size: 3594
+    - path: models/logistic_regression_metadata.json
+      hash: md5
+      md5: 26f86c746f049fce90eb5e3258582ce4
+      size: 664
+    - path: models/random_forest.joblib
+      hash: md5
+      md5: 238021b88dad298d842f7e76e9f3e7db
+      size: 6644571
+    - path: models/random_forest_metadata.json
+      hash: md5
+      md5: 773d655b9e633eb4b6ce8dc4d79ac672
+      size: 656
+    - path: models/xgboost.joblib
+      hash: md5
+      md5: d2bb66d3f9db9cdd5356a7659b5be277
+      size: 293011
+    - path: models/xgboost_metadata.json
+      hash: md5
+      md5: 76053bbaf0b4a0a6df817d5b1ab94cc0
+      size: 650
+    - path: src/evaluate.py
+      hash: md5
+      md5: d26b7022d7ccc148985671442df0e4ae
+      size: 3443
+    outs:
+    - path: docs/comparaison_modeles.csv
+      hash: md5
+      md5: 55b4f222cd85770ba1dc5d6350889472
+      size: 613
+    - path: docs/metrics.json
+      hash: md5
+      md5: 18e23764f5f42cd23a6ee9b7fa5023db
+      size: 1396
+  selection:
+    cmd: python src/select_model.py
+    deps:
+    - path: models/logistic_regression.joblib
+      hash: md5
+      md5: d6f09b60a23dfe67336236766b88fb27
+      size: 3594
+    - path: models/random_forest.joblib
+      hash: md5
+      md5: 238021b88dad298d842f7e76e9f3e7db
+      size: 6644571
+    - path: models/validation_results.json
+      hash: md5
+      md5: 1949f35268730cd1ddcb90a500adf7ab
+      size: 2446
+    - path: models/xgboost.joblib
+      hash: md5
+      md5: d2bb66d3f9db9cdd5356a7659b5be277
+      size: 293011
+    - path: src/select_model.py
+      hash: md5
+      md5: 37d4225e468ed5a72c97af31705b4ead
+      size: 1362
+    outs:
+    - path: models/best_model.joblib
+      hash: md5
+      md5: d2bb66d3f9db9cdd5356a7659b5be277
+      size: 293011
+    - path: models/best_model_metadata.json
+      hash: md5
+      md5: 76053bbaf0b4a0a6df817d5b1ab94cc0
+      size: 650
+  validation:
+    cmd: python src/validate_model.py
+    deps:
+    - path: docs/metrics.json
+      hash: md5
+      md5: 18e23764f5f42cd23a6ee9b7fa5023db
+      size: 1396
+    - path: models/best_model_metadata.json
+      hash: md5
+      md5: 76053bbaf0b4a0a6df817d5b1ab94cc0
+      size: 650
+    - path: src/validate_model.py
+      hash: md5
+      md5: fc130f0f6e2f33840d9437f5789aefb5
+      size: 1807
+    params:
+      params.yaml:
+        quality_gate:
+          precision: 0.8
+          recall: 0.7
+          f1_score: 0.75
+          pr_auc: 0.7
+    outs:
+    - path: docs/validation_report.json
+      hash: md5
+      md5: a9a48d44b1ff4e5d3b0a041ab42a9e15
+      size: 587
+  monitoring_reference:
+    cmd: python -m mlops.build_reference
+    deps:
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: 3da543c9c5cd9475445945aa2250a658
+      size: 95890643
+    - path: data/processed/X_val.csv
+      hash: md5
+      md5: 801dad19a9724921b86fed6d7b87e4ff
+      size: 23975656
+    - path: mlops/build_reference.py
+      hash: md5
+      md5: e731bde2b80e17693307c0d67da0f901
+      size: 1423
+    - path: mlops/monitoring.py
+      hash: md5
+      md5: cdd4d8799ff79d7eb6cf2ea5b2273c96
+      size: 3861
+    - path: models/best_model.joblib
+      hash: md5
+      md5: d2bb66d3f9db9cdd5356a7659b5be277
+      size: 293011
+    - path: models/best_model_metadata.json
+      hash: md5
+      md5: 76053bbaf0b4a0a6df817d5b1ab94cc0
+      size: 650
+    outs:
+    - path: models/monitoring_reference.json
+      hash: md5
+      md5: 5e8352df397fae2002f9277b36931250
+      size: 24126

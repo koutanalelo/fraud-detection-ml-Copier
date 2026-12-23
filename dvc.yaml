@@ -1,0 +1,108 @@
+stages:
+
+  preprocessing:
+    cmd: python src/preprocessing.py
+
+    deps:
+      - src/preprocessing.py
+      - data/raw/creditcard.csv
+
+    outs:
+      - data/processed/creditcard_clean.csv
+      - data/processed/X_train.csv
+      - data/processed/X_val.csv
+      - data/processed/X_test.csv
+      - data/processed/y_train.csv
+      - data/processed/y_val.csv
+      - data/processed/y_test.csv
+
+  training:
+    cmd: python src/train.py
+
+    deps:
+      - src/train.py
+      - requirements.txt
+      - data/processed/X_train.csv
+      - data/processed/y_train.csv
+      - data/processed/X_val.csv
+      - data/processed/y_val.csv
+
+    params:
+      - models
+
+    outs:
+      - models/logistic_regression.joblib
+      - models/logistic_regression_metadata.json
+      - models/random_forest.joblib
+      - models/random_forest_metadata.json
+      - models/xgboost.joblib
+      - models/xgboost_metadata.json
+      - models/validation_results.json
+
+  selection:
+    cmd: python src/select_model.py
+
+    deps:
+      - src/select_model.py
+      - models/validation_results.json
+      - models/logistic_regression.joblib
+      - models/random_forest.joblib
+      - models/xgboost.joblib
+
+    outs:
+      - models/best_model.joblib
+      - models/best_model_metadata.json
+
+  evaluation:
+    cmd: python src/evaluate.py
+
+    deps:
+      - src/evaluate.py
+      - models/logistic_regression.joblib
+      - models/logistic_regression_metadata.json
+      - models/random_forest.joblib
+      - models/random_forest_metadata.json
+      - models/xgboost.joblib
+      - models/xgboost_metadata.json
+      - models/best_model_metadata.json
+      - data/processed/X_test.csv
+      - data/processed/y_test.csv
+
+    outs:
+      - docs/comparaison_modeles.csv:
+          cache: false
+
+    metrics:
+      - docs/metrics.json:
+          cache: false
+
+  # Porte qualité : échoue si le modèle retenu est sous les seuils
+  validation:
+    cmd: python src/validate_model.py
+
+    deps:
+      - src/validate_model.py
+      - docs/metrics.json
+      - models/best_model_metadata.json
+
+    params:
+      - quality_gate
+
+    outs:
+      - docs/validation_report.json:
+          cache: false
+
+  # Profil des données d'entraînement, utilisé pour détecter la dérive
+  monitoring_reference:
+    cmd: python -m mlops.build_reference
+
+    deps:
+      - mlops/build_reference.py
+      - mlops/monitoring.py
+      - data/processed/X_train.csv
+      - data/processed/X_val.csv
+      - models/best_model.joblib
+      - models/best_model_metadata.json
+
+    outs:
+      - models/monitoring_reference.json
