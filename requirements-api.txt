@@ -1,0 +1,12 @@
+# Dépendances de l'image Docker uniquement.
+# Les versions ML doivent rester identiques à requirements.txt.
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.10.0
+# Même module que xgboost, sans les bibliothèques GPU (image plus légère)
+xgboost-cpu==3.4.1
+joblib==1.6.0
+fastapi==0.167.0
+uvicorn==0.56.0
+pydantic==2.14.4
+prometheus-client==0.26.0

@@ -1,0 +1,28 @@
+# Paramètres du pipeline, suivis par DVC (`dvc params diff`).
+
+models:
+  logistic_regression:
+    max_iter: 1000
+
+  # Hyperparamètres issus du RandomizedSearchCV de Mohamed
+  # (branche analyse-erreurs-validation, notebook 04).
+  random_forest:
+    n_estimators: 200
+    min_samples_split: 5
+    min_samples_leaf: 2
+    max_features: sqrt
+    max_depth: null
+    class_weight: balanced_subsample
+
+  xgboost:
+    n_estimators: 100
+    max_depth: 6
+    learning_rate: 0.1
+
+# Seuils minimaux sur le jeu de test : en dessous, le pipeline échoue
+# et le modèle n'est pas déployé.
+quality_gate:
+  precision: 0.80
+  recall: 0.70
+  f1_score: 0.75
+  pr_auc: 0.70

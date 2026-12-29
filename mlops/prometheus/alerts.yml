@@ -1,0 +1,34 @@
+groups:
+  - name: detection-fraude
+    rules:
+
+      - alert: APIIndisponible
+        expr: up{job="fraud-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "L'API de détection ne répond plus"
+
+      - alert: DeriveDesDonnees
+        expr: fraud_monitoring_alert{check="drift"} == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Les transactions s'écartent des données d'entraînement"
+
+      - alert: PerformanceDegradee
+        expr: fraud_monitoring_alert{check="performance"} == 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Précision ou rappel en forte baisse : réentraîner le modèle"
+
+      - alert: PredictionsNonEnregistrees
+        expr: increase(fraud_storage_errors_total[10m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "L'historique des prédictions est incomplet"

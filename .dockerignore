@@ -1,0 +1,8 @@
+# Tout exclure, puis autoriser uniquement le nécessaire
+*
+!requirements-api.txt
+!api/
+!mlops/
+!models/
+!docs/metrics.json
+**/__pycache__

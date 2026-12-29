@@ -1,0 +1,26 @@
+{
+    "model_name": "xgboost",
+    "passed": true,
+    "checks": {
+        "precision": {
+            "value": 0.9583333333333334,
+            "minimum": 0.8,
+            "passed": true
+        },
+        "recall": {
+            "value": 0.7263157894736842,
+            "minimum": 0.7,
+            "passed": true
+        },
+        "f1_score": {
+            "value": 0.8263473053892215,
+            "minimum": 0.75,
+            "passed": true
+        },
+        "pr_auc": {
+            "value": 0.7996440082786725,
+            "minimum": 0.7,
+            "passed": true
+        }
+    }
+}

@@ -1,19 +1,31 @@
-name: Integration continue - Detection de fraudes
+name: CI/CD - Detection de fraudes
 
 on:
   push:
     branches:
       - Fouleye
+      - main
+
+  pull_request:
+    branches:
+      - main
 
   workflow_dispatch:
 
 permissions:
   contents: read
 
-jobs:
-  validation:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
-    name: Validation des donnees
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/fraud-detection-api
+
+jobs:
+
+  tests:
+    name: Tests unitaires
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -30,27 +42,128 @@ jobs:
 
       - name: Installation des dependances
         run: |
-          python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
-
-      - name: Verification de la compatibilite des dependances
-        run: |
           python -m pip check
-          python -c "import OpenSSL; import cryptography; print('OpenSSL OK')"
+      - name: Installation du package Python
+        run: python -m pip install -e . --no-deps
 
-      - name: Verification des installations
-        run: |
-          python --version
-          dvc --version
-          pytest --version
+      - name: Tests du code et de l'API
+        run: >
+          python -m pytest -v
+          tests/test_pipeline.py tests/test_monitoring.py tests/test_api.py
 
+  pipeline:
+    name: Entrainement et validation du modele
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+
+      - name: Recuperation du code source
+        uses: actions/checkout@v6
+
+      - name: Installation de Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installation des dependances
+        run: python -m pip install -r requirements.txt
+      - name: Installation du package Python
+        run: python -m pip install -e . --no-deps
+
+      # Seul le dataset brut est telecharge : le reste est recalcule
       - name: Recuperation du dataset avec DVC
         env:
           GDRIVE_CREDENTIALS_DATA: ${{ secrets.GDRIVE_CREDENTIALS_DATA }}
-        run: dvc pull
+        run: dvc pull data/raw/creditcard.csv.dvc
 
-      - name: Verification du dataset
-        run: ls -lh data/raw/creditcard.csv
-
-      - name: Execution des tests automatises
+      - name: Tests des donnees
         run: python -m pytest tests/test_data.py -v
+
+      # Echoue si le modele ne passe pas la porte qualite
+      - name: Execution du pipeline DVC
+        run: dvc repro
+
+      - name: Tests du modele
+        run: python -m pytest tests/test_model.py -v
+
+      - name: Resume des performances
+        run: |
+          {
+            echo '### Porte qualite'
+            echo '```json'
+            cat docs/validation_report.json
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Sauvegarde du modele
+        uses: actions/upload-artifact@v7
+        with:
+          name: modele
+          path: |
+            models/best_model.joblib
+            models/best_model_metadata.json
+            models/monitoring_reference.json
+            docs/metrics.json
+            docs/validation_report.json
+
+  image:
+    name: Image Docker
+    needs: [tests, pipeline]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+
+      - name: Recuperation du code source
+        uses: actions/checkout@v6
+
+      - name: Recuperation du modele valide
+        uses: actions/download-artifact@v8
+        with:
+          name: modele
+
+      - name: Construction de l'image
+        run: docker build -t "$IMAGE:$GITHUB_SHA" .
+
+      - name: Test de l'image
+        run: |
+          docker run -d --name api -p 8000:8000 "$IMAGE:$GITHUB_SHA"
+          python3 mlops/smoke_test.py http://127.0.0.1:8000 \
+            || { docker logs api; exit 1; }
+
+      # Seule la branche main publie une image deployable
+      - name: Publication de l'image
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:latest"
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:latest"
+
+  deploiement:
+    name: Deploiement
+    needs: image
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+
+      - name: Declenchement du deploiement Render
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::Secret RENDER_DEPLOY_HOOK_URL absent : image publiee mais non deployee."
+            exit 0
+          fi
+          curl --fail --silent --show-error --output /dev/null -X POST "$HOOK"

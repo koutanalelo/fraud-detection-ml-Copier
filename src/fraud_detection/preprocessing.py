@@ -7,7 +7,7 @@ from sklearn.model_selection import train_test_split
 
 
 # Chemins du projet
-BASE_DIR = Path(__file__).resolve().parents[1]
+BASE_DIR = Path(__file__).resolve().parents[2]
 DATA_PATH = BASE_DIR / "data" / "raw" / "creditcard.csv"
 OUTPUT_DIR = BASE_DIR / "data" / "processed"
 

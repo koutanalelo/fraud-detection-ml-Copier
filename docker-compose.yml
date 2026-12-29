@@ -1,0 +1,44 @@
+# API + supervision. Lancement : docker compose up -d --build
+services:
+
+  api:
+    image: ${API_IMAGE:-fraud-detection-api}
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      API_KEY: ${API_KEY:-}
+    volumes:
+      - predictions:/data
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./mlops/prometheus:/etc/prometheus:ro
+      - prometheus:/prometheus
+    depends_on:
+      api:
+        condition: service_healthy
+
+  grafana:
+    image: grafana/grafana:12.1.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+    volumes:
+      - ./mlops/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./mlops/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+volumes:
+  predictions:
+  prometheus:
+  grafana:

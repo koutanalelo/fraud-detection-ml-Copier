@@ -1,0 +1,12 @@
+# Déploiement sur Render (Blueprint) à partir de l'image publiée par la CI
+services:
+  - type: web
+    name: fraud-detection-api
+    runtime: image
+    plan: free
+    image:
+      url: ghcr.io/koutanalelo/fraud-detection-api:latest
+    healthCheckPath: /health
+    envVars:
+      - key: API_KEY
+        generateValue: true

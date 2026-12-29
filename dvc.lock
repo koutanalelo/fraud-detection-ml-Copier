@@ -1,15 +1,15 @@
 schema: '2.0'
 stages:
   preprocessing:
-    cmd: python src/preprocessing.py
+    cmd: python -m fraud_detection.preprocessing
     deps:
     - path: data/raw/creditcard.csv
       hash: md5
       md5: e90efcb83d69faf99fcab8b0255024de
       size: 150828752
-    - path: src/preprocessing.py
+    - path: src/fraud_detection/preprocessing.py
       hash: md5
-      md5: a3e11db770e867332c7d76a61a80b5ff
+      md5: 4a0963d0aa7ef2568b75facf83a01fa5
       size: 3179
     outs:
     - path: data/processed/X_test.csv
@@ -41,7 +41,7 @@ stages:
       md5: ec67968d15b6f23558abb191b00cce48
       size: 90798
   training:
-    cmd: python src/train.py
+    cmd: python -m fraud_detection.train
     deps:
     - path: data/processed/X_train.csv
       hash: md5
@@ -63,9 +63,9 @@ stages:
       hash: md5
       md5: 443ab5d8ac203b44a22a63a1234de719
       size: 388
-    - path: src/train.py
+    - path: src/fraud_detection/train.py
       hash: md5
-      md5: cf60420e174ef14ce83c9c7c809fedaf
+      md5: 076de1bddc38d73bcbd7cfd84bae28ac
       size: 4713
     params:
       params.yaml:
@@ -86,7 +86,7 @@ stages:
     outs:
     - path: models/logistic_regression.joblib
       hash: md5
-      md5: d6f09b60a23dfe67336236766b88fb27
+      md5: 40d50e14ba319c36d9235319c752eb9b
       size: 3594
     - path: models/logistic_regression_metadata.json
       hash: md5
@@ -94,7 +94,7 @@ stages:
       size: 664
     - path: models/random_forest.joblib
       hash: md5
-      md5: 238021b88dad298d842f7e76e9f3e7db
+      md5: 21af513748bec9a6758cc50db93a41b1
       size: 6644571
     - path: models/random_forest_metadata.json
       hash: md5
@@ -106,14 +106,14 @@ stages:
       size: 2446
     - path: models/xgboost.joblib
       hash: md5
-      md5: d2bb66d3f9db9cdd5356a7659b5be277
-      size: 293011
+      md5: bcc76113c98b3d724d73215f6ae27c57
+      size: 293027
     - path: models/xgboost_metadata.json
       hash: md5
       md5: 76053bbaf0b4a0a6df817d5b1ab94cc0
       size: 650
   evaluation:
-    cmd: python src/evaluate.py
+    cmd: python -m fraud_detection.evaluate
     deps:
     - path: data/processed/X_test.csv
       hash: md5
@@ -129,7 +129,7 @@ stages:
       size: 650
     - path: models/logistic_regression.joblib
       hash: md5
-      md5: d6f09b60a23dfe67336236766b88fb27
+      md5: 40d50e14ba319c36d9235319c752eb9b
       size: 3594
     - path: models/logistic_regression_metadata.json
       hash: md5
@@ -137,7 +137,7 @@ stages:
       size: 664
     - path: models/random_forest.joblib
       hash: md5
-      md5: 238021b88dad298d842f7e76e9f3e7db
+      md5: 21af513748bec9a6758cc50db93a41b1
       size: 6644571
     - path: models/random_forest_metadata.json
       hash: md5
@@ -145,15 +145,15 @@ stages:
       size: 656
     - path: models/xgboost.joblib
       hash: md5
-      md5: d2bb66d3f9db9cdd5356a7659b5be277
-      size: 293011
+      md5: bcc76113c98b3d724d73215f6ae27c57
+      size: 293027
     - path: models/xgboost_metadata.json
       hash: md5
       md5: 76053bbaf0b4a0a6df817d5b1ab94cc0
       size: 650
-    - path: src/evaluate.py
+    - path: src/fraud_detection/evaluate.py
       hash: md5
-      md5: d26b7022d7ccc148985671442df0e4ae
+      md5: 0a8b460ff869d5df71f290a8f1085c6c
       size: 3443
     outs:
     - path: docs/comparaison_modeles.csv
@@ -165,15 +165,15 @@ stages:
       md5: 18e23764f5f42cd23a6ee9b7fa5023db
       size: 1396
   selection:
-    cmd: python src/select_model.py
+    cmd: python -m fraud_detection.select_model
     deps:
     - path: models/logistic_regression.joblib
       hash: md5
-      md5: d6f09b60a23dfe67336236766b88fb27
+      md5: 40d50e14ba319c36d9235319c752eb9b
       size: 3594
     - path: models/random_forest.joblib
       hash: md5
-      md5: 238021b88dad298d842f7e76e9f3e7db
+      md5: 21af513748bec9a6758cc50db93a41b1
       size: 6644571
     - path: models/validation_results.json
       hash: md5
@@ -181,23 +181,23 @@ stages:
       size: 2446
     - path: models/xgboost.joblib
       hash: md5
-      md5: d2bb66d3f9db9cdd5356a7659b5be277
-      size: 293011
-    - path: src/select_model.py
+      md5: bcc76113c98b3d724d73215f6ae27c57
+      size: 293027
+    - path: src/fraud_detection/select_model.py
       hash: md5
-      md5: 37d4225e468ed5a72c97af31705b4ead
+      md5: 7dd78e94d0eb54c935fb727e0b5a0d6f
       size: 1362
     outs:
     - path: models/best_model.joblib
       hash: md5
-      md5: d2bb66d3f9db9cdd5356a7659b5be277
-      size: 293011
+      md5: bcc76113c98b3d724d73215f6ae27c57
+      size: 293027
     - path: models/best_model_metadata.json
       hash: md5
       md5: 76053bbaf0b4a0a6df817d5b1ab94cc0
       size: 650
   validation:
-    cmd: python src/validate_model.py
+    cmd: python -m fraud_detection.validate_model
     deps:
     - path: docs/metrics.json
       hash: md5
@@ -207,9 +207,9 @@ stages:
       hash: md5
       md5: 76053bbaf0b4a0a6df817d5b1ab94cc0
       size: 650
-    - path: src/validate_model.py
+    - path: src/fraud_detection/validate_model.py
       hash: md5
-      md5: fc130f0f6e2f33840d9437f5789aefb5
+      md5: 2aae65240a71f0cfe718fccaaff45251
       size: 1807
     params:
       params.yaml:
@@ -244,8 +244,8 @@ stages:
       size: 3861
     - path: models/best_model.joblib
       hash: md5
-      md5: d2bb66d3f9db9cdd5356a7659b5be277
-      size: 293011
+      md5: bcc76113c98b3d724d73215f6ae27c57
+      size: 293027
     - path: models/best_model_metadata.json
       hash: md5
       md5: 76053bbaf0b4a0a6df817d5b1ab94cc0

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fraud-detection"
+version = "0.1.0"
+description = "Pipeline MLOps de détection des fraudes bancaires"
+requires-python = ">=3.12"
+dynamic = ["dependencies"]
+
+[project.scripts]
+prepare-fraud-data = "fraud_detection.preprocessing:main"
+train-fraud-model = "fraud_detection.train:main"
+evaluate-fraud-model = "fraud_detection.evaluate:main"
+select-fraud-model = "fraud_detection.select_model:select_best_model"
+validate-fraud-model = "fraud_detection.validate_model:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}

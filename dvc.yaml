@@ -1,10 +1,10 @@
 stages:
 
   preprocessing:
-    cmd: python src/preprocessing.py
+    cmd: python -m fraud_detection.preprocessing
 
     deps:
-      - src/preprocessing.py
+      - src/fraud_detection/preprocessing.py
       - data/raw/creditcard.csv
 
     outs:
@@ -17,10 +17,10 @@ stages:
       - data/processed/y_test.csv
 
   training:
-    cmd: python src/train.py
+    cmd: python -m fraud_detection.train
 
     deps:
-      - src/train.py
+      - src/fraud_detection/train.py
       - requirements.txt
       - data/processed/X_train.csv
       - data/processed/y_train.csv
@@ -40,10 +40,10 @@ stages:
       - models/validation_results.json
 
   selection:
-    cmd: python src/select_model.py
+    cmd: python -m fraud_detection.select_model
 
     deps:
-      - src/select_model.py
+      - src/fraud_detection/select_model.py
       - models/validation_results.json
       - models/logistic_regression.joblib
       - models/random_forest.joblib
@@ -54,10 +54,10 @@ stages:
       - models/best_model_metadata.json
 
   evaluation:
-    cmd: python src/evaluate.py
+    cmd: python -m fraud_detection.evaluate
 
     deps:
-      - src/evaluate.py
+      - src/fraud_detection/evaluate.py
       - models/logistic_regression.joblib
       - models/logistic_regression_metadata.json
       - models/random_forest.joblib
@@ -78,10 +78,10 @@ stages:
 
   # Porte qualité : échoue si le modèle retenu est sous les seuils
   validation:
-    cmd: python src/validate_model.py
+    cmd: python -m fraud_detection.validate_model
 
     deps:
-      - src/validate_model.py
+      - src/fraud_detection/validate_model.py
       - docs/metrics.json
       - models/best_model_metadata.json
 

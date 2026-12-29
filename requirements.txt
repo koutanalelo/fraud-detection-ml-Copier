@@ -1,18 +1,23 @@
-pandas
-numpy
+# Versions figées : un modèle joblib doit être rechargé avec les
+# versions qui l'ont entraîné (voir aussi requirements-api.txt).
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.10.0
+xgboost==3.4.1
+joblib==1.6.0
+
 matplotlib
 seaborn
-scikit-learn
-xgboost
 imbalanced-learn
 jupyter
 notebook
 mlflow
 dvc[gdrive]
+pyyaml
 fastapi
 uvicorn
 pydantic
-joblib
+prometheus-client
 pytest
 httpx
 pyOpenSSL==24.2.1

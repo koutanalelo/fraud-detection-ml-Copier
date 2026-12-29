@@ -18,7 +18,7 @@ from xgboost import XGBClassifier
 
 
 # Chemins du projet
-BASE_DIR = Path(__file__).resolve().parents[1]
+BASE_DIR = Path(__file__).resolve().parents[2]
 DATA_DIR = BASE_DIR / "data" / "processed"
 MODELS_DIR = BASE_DIR / "models"
 PARAMS_PATH = BASE_DIR / "params.yaml"

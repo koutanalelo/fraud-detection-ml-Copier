@@ -59,7 +59,23 @@ Comment exploiter les données historiques des transactions bancaires afin de d�
 
 ## Démarche MLOps
 
-Le projet intégrera le suivi des expérimentations, le versionnement des données et des modèles, l'automatisation des pipelines, le déploiement et le monitoring.
+```
+données (DVC) → preprocessing → entraînement → sélection → évaluation
+      → porte qualité → image Docker → déploiement → monitoring
+```
+
+Le guide complet (installation, API, déploiement, monitoring) est dans [docs/mlops.md](docs/mlops.md).
+
+Démarrage rapide :
+
+```bash
+pip install -r requirements.txt
+dvc pull data/raw/creditcard.csv.dvc   # dataset
+dvc repro                              # entraînement et validation
+docker compose up -d --build           # API, Prometheus et Grafana
+```
+
+La documentation interactive de l'API est ensuite disponible sur http://localhost:8000/docs.
 
 ## Équipe
 

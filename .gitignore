@@ -46,3 +46,20 @@ Thumbs.db
 
 # Historique des prédictions de l API
 monitoring_data/
+# Package Python
+*.egg-info/
+build/
+dist/
+
+# Airflow
+.airflow/
+
+# MLflow local
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Variables confidentielles
+.env
+!.env.example
+.dvc/config.local
