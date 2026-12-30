@@ -12,7 +12,7 @@ from sklearn.linear_model import LogisticRegression
 BASE_DIR = Path(__file__).resolve().parents[1]
 
 # Les scripts de src/ s'importent comme dans le pipeline DVC
-sys.path[:0] = [str(BASE_DIR), str(BASE_DIR / "src")]
+sys.path.insert(0, str(BASE_DIR))
 
 from mlops.monitoring import build_profile  # noqa: E402
 

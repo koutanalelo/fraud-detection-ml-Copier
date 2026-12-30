@@ -3,22 +3,22 @@
     "passed": true,
     "checks": {
         "precision": {
-            "value": 0.9583333333333334,
+            "value": 0.9861111111111112,
             "minimum": 0.8,
             "passed": true
         },
         "recall": {
-            "value": 0.7263157894736842,
+            "value": 0.7473684210526316,
             "minimum": 0.7,
             "passed": true
         },
         "f1_score": {
-            "value": 0.8263473053892215,
+            "value": 0.8502994011976048,
             "minimum": 0.75,
             "passed": true
         },
         "pr_auc": {
-            "value": 0.7996440082786725,
+            "value": 0.8167857653091085,
             "minimum": 0.7,
             "passed": true
         }
